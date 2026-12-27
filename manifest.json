@@ -11,9 +11,9 @@
   "lang": "ar",
   "icons": [
     {
-      "src": "./icon-192.jpeg",
-      "sizes": "1024*1024",
-      "type": "image/jpeg"
+      "src": "./icon-192.png",
+      "sizes": "192*192",
+      "type": "image/png"
     },
     {
       "src": "./icon-512.jpeg",
