@@ -1,0 +1,11 @@
+{
+  "name": "حاسبة الراتب والديون",
+  "short_name": "حاسبة الراتب",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f1f5f9",
+  "theme_color": "#0f4c81",
+  "dir": "rtl",
+  "lang": "ar"
+}
