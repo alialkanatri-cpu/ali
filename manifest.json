@@ -1,11 +1,24 @@
 {
   "name": "حاسبة الراتب والديون",
   "short_name": "حاسبة الراتب",
+  "description": "حاسبة رواتب وديون بالليرة السورية والدولار مع ترحيل وتصفير الدورات",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f1f5f9",
   "theme_color": "#0f4c81",
   "dir": "rtl",
-  "lang": "ar"
+  "lang": "ar",
+  "icons": [
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
 }
