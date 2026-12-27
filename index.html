@@ -1,0 +1,1218 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>حاسبة الراتب والديون (ل.س / $)</title>
+  <style>
+    :root {
+      --primary: #0f4c81;
+      --primary-dark: #0a365c;
+      --primary-light: #e0f2fe;
+      --accent: #059669;
+      --accent-soft: #ecfdf5;
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --warn: #d97706;
+      --warn-soft: #fffbeb;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 8px 24px rgba(15, 76, 129, 0.14);
+    }
+    * { box-sizing: border-box; font-family: "Simplified Arabic", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 88px; }
+
+    /* الهيدر العلوي */
+    header {
+      background: linear-gradient(135deg, #0f4c81 0%, #0b3a63 100%);
+      color: #fff;
+      padding: 16px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.18);
+      border-bottom-left-radius: 18px;
+      border-bottom-right-radius: 18px;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    header h1 { margin: 0; font-size: 20px; letter-spacing: 0.2px; }
+    .rate-pill {
+      font-size: 12px;
+      background: rgba(255,255,255,0.16);
+      padding: 4px 10px;
+      border-radius: 20px;
+      backdrop-filter: blur(4px);
+    }
+    .cycle-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 10px;
+      background: rgba(255,255,255,0.12);
+      padding: 6px 8px;
+      border-radius: 10px;
+    }
+    .cycle-bar button {
+      width: auto;
+      margin: 0;
+      padding: 5px 12px;
+      font-size: 13px;
+      background: rgba(255,255,255,0.2);
+      color: #fff;
+      border-radius: 8px;
+      font-weight: normal;
+    }
+    .cycle-bar button:active { background: rgba(255,255,255,0.34); }
+    .cycle-label { font-size: 13px; font-weight: bold; text-align: center; flex: 1; padding: 0 6px; direction: ltr; }
+    .cycle-now-btn {
+      width: auto;
+      margin: 8px auto 0;
+      display: block;
+      padding: 4px 14px;
+      font-size: 12px;
+      background: #fff;
+      color: var(--primary);
+      border-radius: 20px;
+      font-weight: bold;
+    }
+
+    .container { padding: 14px 12px; max-width: 640px; margin: auto; }
+
+    /* تنبيهات */
+    .alert-card {
+      background: var(--warn-soft);
+      border: 1px solid #fde68a;
+      border-right: 4px solid var(--warn);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .alert-card .msg { font-size: 14px; color: #92400e; }
+    .alert-card button { width: auto; margin: 0; padding: 6px 12px; font-size: 13px; background: var(--warn); color: #fff; border-radius: 8px; white-space: nowrap; }
+
+    .hist-banner {
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      color: #92400e;
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+
+    /* البطاقة الرئيسية للباقي (Hero Card) */
+    .hero-card {
+      background: linear-gradient(135deg, #0f4c81 0%, #1d6fa5 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px 18px;
+      margin-bottom: 14px;
+      box-shadow: var(--shadow-md);
+      position: relative;
+      overflow: hidden;
+    }
+    .hero-card::after {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.07);
+      top: -40px;
+      left: -30px;
+      pointer-events: none;
+    }
+    .hero-label { font-size: 14px; opacity: 0.9; margin-bottom: 4px; }
+    .hero-syp { font-size: 28px; font-weight: bold; letter-spacing: 0.3px; line-height: 1.25; }
+    .hero-usd {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      background: rgba(255,255,255,0.18);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    /* بطاقات الإحصاء في الملخص */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .kpi-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+    }
+    .kpi-card.full { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; }
+    .kpi-head { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .kpi-dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+    .dot-gross { background: var(--primary); }
+    .dot-ot { background: var(--accent); }
+    .dot-debt { background: var(--danger); }
+    .kpi-syp { font-size: 18px; font-weight: bold; color: var(--text); }
+    .kpi-usd { font-size: 13px; color: var(--muted); margin-top: 2px; }
+    .kpi-card.ot-pos { border-top: 3px solid var(--accent); }
+    .kpi-card.ot-neg { border-top: 3px solid var(--danger); }
+    .kpi-card.debt-card { border-top: 3px solid var(--danger); }
+    .kpi-card.gross-card { border-right: 4px solid var(--primary); }
+
+    /* رابط التفاصيل الصغير */
+    .details-toggle-wrap {
+      text-align: center;
+      margin: 4px 0 12px;
+    }
+    .details-link {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--primary);
+      cursor: pointer;
+      background: none;
+      border: none;
+      width: auto;
+      padding: 4px 10px;
+      margin: 0;
+      font-weight: normal;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+    .details-link:active { opacity: 0.7; }
+
+    /* البطاقات العامة */
+    .card { background: var(--card); border-radius: 14px; padding: 14px; margin-bottom: 12px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); }
+    .card h2 { margin: 0 0 10px 0; font-size: 16px; color: var(--primary); border-bottom: 1px solid var(--border); padding-bottom: 6px; }
+    .row { display: flex; justify-content: space-between; align-items: center; padding: 7px 0; border-bottom: 1px dashed var(--border); font-size: 14px; gap: 8px; }
+    .row:last-child { border-bottom: none; }
+
+    /* أكورديون الإعدادات */
+    details.settings-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 12px 14px;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid var(--border);
+      margin-bottom: 12px;
+    }
+    details.settings-card summary {
+      font-size: 15px;
+      font-weight: bold;
+      color: var(--primary);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    details.settings-card summary::-webkit-details-marker { display: none; }
+    details.settings-card summary::after { content: "▾"; font-size: 14px; color: var(--muted); }
+    details.settings-card[open] summary::after { content: "▴"; }
+    .settings-body { margin-top: 10px; border-top: 1px solid var(--border); padding-top: 8px; }
+
+    .val-dual { text-align: left; }
+    .val-main { font-weight: bold; font-size: 14px; }
+    .val-sub { font-size: 11px; color: var(--muted); font-weight: normal; margin-top: 1px; }
+    .pos { color: var(--accent); }
+    .neg { color: var(--danger); }
+    label { display: block; margin-top: 8px; font-size: 14px; color: var(--muted); }
+    input, select { width: 100%; padding: 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; background: #fff; }
+    button { width: 100%; padding: 11px; border: 0; border-radius: 10px; background: var(--primary); color: #fff; font-size: 15px; font-weight: bold; margin-top: 10px; cursor: pointer; }
+    button.sec { background: #475569; }
+    button.pay-btn { background: var(--accent); }
+    button.danger-full { background: var(--danger); color: #fff; }
+    button.warn-full { background: var(--warn); color: #fff; }
+    button.danger { background: var(--danger); width: auto; padding: 4px 10px; font-size: 13px; margin: 0; border-radius: 8px; }
+    button.small { width: auto; padding: 6px 12px; font-size: 13px; margin-top: 0; }
+    button.back-btn { width: auto; margin: 0 0 10px 0; padding: 6px 14px; background: #e2e8f0; color: var(--text); font-size: 14px; }
+
+    /* شريط التنقل السفلي */
+    .nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      display: flex;
+      border-top: 1px solid var(--border);
+      z-index: 20;
+      box-shadow: 0 -2px 10px rgba(15, 23, 42, 0.05);
+    }
+    .nav button {
+      flex: 1;
+      margin: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 12px 4px;
+      font-size: 14px;
+      border-top: 3px solid transparent;
+    }
+    .nav button.active { color: var(--primary); border-top-color: var(--primary); background: #f8fafc; }
+
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,.6); display: flex; align-items: center; justify-content: center; z-index: 50; padding: 16px; }
+    .modal { background: #fff; padding: 20px; border-radius: 16px; width: 100%; max-width: 420px; }
+
+    .person-summary-card {
+      border: 1px solid var(--border);
+      border-right: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #f8fafc;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+    }
+    .person-summary-card:active { background: var(--primary-light); }
+    .person-name { font-size: 16px; font-weight: bold; color: var(--primary); }
+    .person-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .person-balance { text-align: left; }
+    .tx-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--border); gap: 8px; }
+    .tx-row:last-child { border-bottom: none; }
+    .log-row { display: flex; justify-content: space-between; align-items: center; font-size: 14px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .log-row:last-child { border-bottom: none; }
+    .badge { padding: 2px 8px; border-radius: 6px; font-size: 12px; color: #fff; }
+    .b-work { background: var(--accent); }
+    .b-leave { background: var(--warn); }
+    .b-abs { background: var(--danger); }
+    .b-debt { background: var(--danger); }
+    .b-pay { background: var(--accent); }
+    .b-curr { background: #334155; font-size: 11px; margin-right: 4px; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-row button { flex: 1; min-width: 130px; }
+    .grid-2 { display: flex; gap: 8px; }
+    .grid-2 > div { flex: 1; }
+    .stat-grid { display: flex; gap: 8px; margin-bottom: 10px; }
+    .stat-box { flex: 1; background: #f8fafc; border: 1px solid var(--border); border-radius: 10px; padding: 8px; text-align: center; }
+    .stat-box .lbl { font-size: 12px; color: var(--muted); }
+    .stat-box .num { font-size: 14px; font-weight: bold; margin-top: 2px; }
+    .stat-box .sub { font-size: 11px; color: var(--muted); }
+    .empty { color: var(--muted); font-size: 14px; margin: 6px 0; }
+    .preview-box { background: #e0f2fe; color: #0f4c81; padding: 8px 10px; border-radius: 8px; font-size: 13px; margin-top: 8px; text-align: center; font-weight: bold; display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- نافذة الإعداد الأولي -->
+  <div id="setupModal" class="modal-bg" style="display:none;">
+    <div class="modal">
+      <h2 style="margin-top:0;color:var(--primary);">الإعداد الأولي</h2>
+      <p style="font-size:14px;color:var(--muted);">أدخل راتبك الشهري الثابت بالليرة السورية وسعر صرف الدولار لبدء الحسابات:</p>
+      <label>الراتب الشهري الثابت (ل.س):</label>
+      <input type="number" id="initSalaryInput" placeholder="مثال: 1500000" inputmode="decimal" />
+      <label>سعر صرف الدولار (كم ليرة سورية مقابل 1$):</label>
+      <input type="number" id="initRateInput" placeholder="مثال: 15000" inputmode="decimal" />
+      <button onclick="saveInitialSetup()">حفظ والبدء</button>
+    </div>
+  </div>
+
+  <!-- نافذة ترحيل قيم الدورة -->
+  <div id="transferModal" class="modal-bg" style="display:none;">
+    <div class="modal">
+      <h2 style="margin-top:0;color:var(--primary);">ترحيل قيم الدورة</h2>
+      <p style="font-size:13px;color:var(--muted);margin-top:0;" id="transferSourceInfo">من الدورة: ...</p>
+      <label>الدورة الهدف:</label>
+      <select id="transferTargetCycle"></select>
+      <label>ماذا تريد أن ترحّل؟</label>
+      <select id="transferScope">
+        <option value="debts_only">الديون والدفعات فقط (الأنسب للميزانيات)</option>
+        <option value="logs_only">سجلات الدوام والغياب والإضافي فقط</option>
+        <option value="all">الكل (الديون والدفعات + سجلات الأيام)</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--text);cursor:pointer;">
+        <input type="checkbox" id="transferMoveMode" style="width:auto;margin:0;" />
+        <span>نقل وحذف من الدورة الحالية (إذا لم تحددها سيتم النسخ مع الإبقاء)</span>
+      </label>
+      <div class="btn-row" style="margin-top:14px;">
+        <button class="pay-btn" onclick="executeCycleTransfer()">تأكيد الترحيل</button>
+        <button class="sec" onclick="closeTransferModal()">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <header>
+    <div class="header-top">
+      <h1>حاسبة الراتب والديون</h1>
+      <div class="rate-pill" id="headerRateInfo">1$ = ...</div>
+    </div>
+    <div class="cycle-bar">
+      <button onclick="shiftCycle(-1)">&#9654; السابقة</button>
+      <div class="cycle-label" id="cycleLabel">...</div>
+      <button onclick="shiftCycle(1)">التالية &#9664;</button>
+    </div>
+    <button id="backToCurrentBtn" class="cycle-now-btn" style="display:none;" onclick="goCurrentCycle()">العودة للدورة الحالية</button>
+  </header>
+
+  <div class="container">
+    <div id="historyBanner" class="hist-banner" style="display:none;">
+      أنت تستعرض الآن دورة غير حالية. الأرقام والسجلات أدناه مخصصة لهذه الدورة.
+    </div>
+
+    <!-- تبويب الملخص -->
+    <div id="tab-home" class="tab active">
+      <div class="alert-card" id="todayAlert" style="display:none;">
+        <div class="msg"><strong>تذكير:</strong> لم تسجل حالة اليوم بعد.</div>
+        <button onclick="switchTab('daily')">تسجيل الآن</button>
+      </div>
+
+      <!-- البطاقة الرئيسية: الباقي الصافي -->
+      <div class="hero-card">
+        <div class="hero-label">الباقي الصافي من الراتب</div>
+        <div class="hero-syp" id="sumRemainingSYP">0 ل.س</div>
+        <div class="hero-usd" id="sumRemainingUSD">0.00 $</div>
+      </div>
+
+      <!-- بطاقات الملخص الأربعة الأساسية -->
+      <div class="kpi-grid">
+        <div class="kpi-card full gross-card">
+          <div>
+            <div class="kpi-head"><span class="kpi-dot dot-gross"></span><span>الراتب الإجمالي</span></div>
+            <div class="kpi-syp" id="sumGrossSYP">0 ل.س</div>
+          </div>
+          <div class="val-dual">
+            <div class="kpi-usd" id="sumGrossUSD" style="font-size:15px;font-weight:bold;color:var(--primary);">0.00 $</div>
+          </div>
+        </div>
+
+        <div class="kpi-card ot-pos" id="otCardWrap">
+          <div class="kpi-head"><span class="kpi-dot dot-ot" id="otDot"></span><span>قيمة الإضافي</span></div>
+          <div class="kpi-syp" id="sumOTPaySYP">0 ل.س</div>
+          <div class="kpi-usd" id="sumOTPayUSD">0.00 $</div>
+        </div>
+
+        <div class="kpi-card debt-card">
+          <div class="kpi-head"><span class="kpi-dot dot-debt"></span><span>قيمة الدين</span></div>
+          <div class="kpi-syp neg" id="sumDebtsSYP">0 ل.س</div>
+          <div class="kpi-usd" id="sumDebtsUSD">0.00 $</div>
+        </div>
+      </div>
+
+      <!-- رابط صغير لإظهار/إخفاء التفاصيل القديمة -->
+      <div class="details-toggle-wrap">
+        <button type="button" class="details-link" id="toggleDetailsBtn" onclick="toggleDetails()">تفاصيل</button>
+      </div>
+
+      <!-- لوحة التفاصيل الكاملة (مخفية تلقائياً وتفتح عند الضغط على "تفاصيل") -->
+      <div class="card" id="fullDetailsCard" style="display:none;">
+        <h2>تفاصيل حساب الدورة</h2>
+        <div class="row">
+          <span>الراتب الثابت</span>
+          <div class="val-dual"><div class="val-main" id="detBaseSYP">0 ل.س</div><div class="val-sub" id="detBaseUSD">0 $</div></div>
+        </div>
+        <div class="row">
+          <span>أجر الساعة (الثابت ÷ 240)</span>
+          <div class="val-dual"><div class="val-main" id="detHourRateSYP">0 ل.س</div><div class="val-sub" id="detHourRateUSD">0 $</div></div>
+        </div>
+        <div class="row">
+          <span>مجموع الساعات الإضافية</span>
+          <div class="val-dual"><div class="val-main pos" id="detOTHours">0 ساعة</div></div>
+        </div>
+        <div class="row">
+          <span>أيام الغياب (الخصم بالساعات)</span>
+          <div class="val-dual"><div class="val-main neg" id="detAbs">0 يوم (0 ساعة)</div></div>
+        </div>
+        <div class="row">
+          <span>المحصلة الصافية للساعات</span>
+          <div class="val-dual"><div class="val-main" id="detNetHours">0 ساعة</div></div>
+        </div>
+        <div class="row">
+          <span>قيمة الإضافي / الخصم (× 1.5)</span>
+          <div class="val-dual"><div class="val-main" id="detOTPaySYP">0 ل.س</div><div class="val-sub" id="detOTPayUSD">0 $</div></div>
+        </div>
+        <div class="row">
+          <span>إجمالي الراتب الكامل</span>
+          <div class="val-dual"><div class="val-main pos" id="detGrossSYP">0 ل.س</div><div class="val-sub" id="detGrossUSD">0 $</div></div>
+        </div>
+        <div class="row">
+          <span>صافي ديون الدورة (الديون - الدفعات)</span>
+          <div class="val-dual"><div class="val-main neg" id="detDebtsSYP">0 ل.س</div><div class="val-sub" id="detDebtsUSD">0 $</div></div>
+        </div>
+        <div class="row" style="background:#f8fafc;padding:8px 6px;border-radius:8px;margin-top:4px;">
+          <span><strong>المتبقي الصافي</strong></span>
+          <div class="val-dual"><div class="val-main" style="color:var(--primary);" id="detRemainingSYP">0 ل.س</div><div class="val-sub" id="detRemainingUSD">0 $</div></div>
+        </div>
+      </div>
+
+      <!-- إعدادات الراتب وسعر الصرف -->
+      <details class="settings-card">
+        <summary>إعدادات الراتب وسعر الصرف والنسخ الاحتياطي</summary>
+        <div class="settings-body">
+          <div class="grid-2">
+            <div>
+              <label>الراتب الشهري الثابت (ل.س):</label>
+              <input type="number" id="editSalaryInput" inputmode="decimal" />
+            </div>
+            <div>
+              <label>سعر الصرف (ل.س / 1$):</label>
+              <input type="number" id="editRateInput" inputmode="decimal" />
+            </div>
+          </div>
+          <button class="sec" onclick="updateSettings()">حفظ التعديلات</button>
+          <div class="btn-row" style="margin-top:8px;">
+            <button class="sec" onclick="exportData()">تصدير نسخة احتياطية</button>
+            <button class="sec" onclick="document.getElementById('importFile').click()">استيراد نسخة</button>
+            <input type="file" id="importFile" accept=".json" style="display:none;" onchange="importData(event)" />
+          </div>
+                    <div class="btn-row" style="margin-top:12px;">
+            <button class="warn-full" onclick="openTransferModal()">ترحيل قيم الدورة إلى دورة أخرى</button>
+            <button class="danger-full" onclick="resetCurrentCycle()">تصفير قيم الدورة الحالية</button>
+          </div>
+        </div>
+      </details>
+    </div>
+
+    <!-- تبويب التسجيل اليومي -->
+    <div id="tab-daily" class="tab">
+      <div class="card">
+        <h2>تسجيل حالة يوم</h2>
+        <label>التاريخ:</label>
+        <input type="date" id="logDate" />
+        <label>نوع اليوم:</label>
+        <select id="logType" onchange="toggleHoursInput()">
+          <option value="work">دوام عادي (مع إضافي إن وجد)</option>
+          <option value="leave">إجازة (لا خصم ولا إضافي)</option>
+          <option value="absent">غياب (يُخصم 8 ساعات)</option>
+        </select>
+        <div id="hoursWrap">
+          <label>عدد الساعات الإضافية لهذا اليوم:</label>
+          <input type="number" id="logHours" step="0.5" min="0" value="0" inputmode="decimal" />
+        </div>
+        <button onclick="saveDailyLog()">حفظ سجل اليوم</button>
+      </div>
+
+      <div class="card">
+        <h2>سجل أيام الدورة المحددة</h2>
+        <div id="logsList"><p class="empty">لا توجد سجلات في هذه الدورة بعد.</p></div>
+      </div>
+    </div>
+
+    <!-- تبويب الديون -->
+    <div id="tab-debts" class="tab">
+      <div id="debtsListView">
+        <div class="card">
+          <h2>إضافة صفحة دين (شخص جديد)</h2>
+          <input type="text" id="newPersonName" placeholder="اسم الشخص (مثال: أبو أحمد / البقالة)" />
+          <button onclick="addPerson()">فتح صفحة دين جديدة</button>
+        </div>
+
+        <div class="card">
+          <h2>صفحات الديون (اضغط على اسم الشخص للتفاصيل)</h2>
+          <div id="personsList"><p class="empty">لم يتم فتح صفحات دين بعد.</p></div>
+        </div>
+      </div>
+
+      <div id="personDetailView" style="display:none;">
+        <button class="back-btn" onclick="closePersonPage()">&#8594; رجوع إلى قائمة الأشخاص</button>
+
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <h2 id="pdName" style="border:none;margin:0;padding:0;">اسم الشخص</h2>
+            <button class="danger" onclick="deleteCurrentPerson()">حذف الصفحة</button>
+          </div>
+          <div class="stat-grid" style="margin-top:10px;">
+            <div class="stat-box">
+              <div class="lbl">إجمالي الديون</div>
+              <div class="num neg" id="pdTotalDebtSYP">0</div>
+              <div class="sub" id="pdTotalDebtUSD">0 $</div>
+            </div>
+            <div class="stat-box">
+              <div class="lbl">إجمالي الدفعات</div>
+              <div class="num pos" id="pdTotalPaySYP">0</div>
+              <div class="sub" id="pdTotalPayUSD">0 $</div>
+            </div>
+            <div class="stat-box">
+              <div class="lbl">المتبقي الصافي</div>
+              <div class="num" style="color:var(--primary);" id="pdBalanceSYP">0</div>
+              <div class="sub" id="pdBalanceUSD">0 $</div>
+            </div>
+          </div>
+          <div style="font-size:12px;color:var(--muted);text-align:center;" id="pdCycleNote"></div>
+        </div>
+
+        <div class="card">
+          <h2>إضافة دين أو دفعة جديدة</h2>
+          <label>التاريخ:</label>
+          <input type="date" id="txDate" />
+          <label>نوع العملية:</label>
+          <select id="txType" onchange="updateTxPlaceholder()">
+            <option value="debt">دين (مادة أو مبلغ مستدان)</option>
+            <option value="payment">دفعة (سداد جزء أو كامل الدين)</option>
+          </select>
+          <label id="txLabel">اسم المادة / البيان:</label>
+          <input type="text" id="txTitle" placeholder="مثال: أغراض بقالة / سلفة نقدية" />
+          <div class="grid-2">
+            <div>
+              <label>المبلغ:</label>
+              <input type="number" id="txAmount" placeholder="0" inputmode="decimal" oninput="updateTxPreview()" />
+            </div>
+            <div>
+              <label>العملة:</label>
+              <select id="txCurrency" onchange="updateTxPreview()">
+                <option value="SYP">ليرة سورية (ل.س)</option>
+                <option value="USD">دولار ($)</option>
+              </select>
+            </div>
+          </div>
+          <div class="preview-box" id="txPreview">المقابل: ...</div>
+          <button id="txSubmitBtn" onclick="addTransaction()">إضافة الدين</button>
+        </div>
+
+        <div class="card">
+          <h2>سجل الديون والدفعات في هذه الدورة</h2>
+          <div id="pdTxList"><p class="empty">لا توجد عمليات مسجلة في هذه الدورة.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- شريط التنقل السفلي -->
+  <div class="nav">
+    <button id="nav-home" class="active" onclick="switchTab('home')">الملخص</button>
+    <button id="nav-daily" onclick="switchTab('daily')">التسجيل اليومي</button>
+    <button id="nav-debts" onclick="switchTab('debts')">الديون</button>
+  </div>
+
+<script>
+  const STORE_KEY = 'salary_app_v1';
+  let state = JSON.parse(localStorage.getItem(STORE_KEY)) || {
+    baseSalary: 0,
+    exchangeRate: 15000,
+    logs: {},
+    debts: []
+  };
+
+  if (!state.exchangeRate || state.exchangeRate <= 0) state.exchangeRate = 15000;
+
+  if (Array.isArray(state.debts)) {
+    state.debts.forEach(p => {
+      if (!Array.isArray(p.items)) p.items = [];
+      p.items.forEach(i => {
+        if (!i.type) i.type = 'debt';
+        if (!i.currency) i.currency = 'SYP';
+        if (typeof i.amountSYP !== 'number') {
+          i.amountSYP = (i.currency === 'USD') ? (Number(i.amount || 0) * state.exchangeRate) : Number(i.amount || 0);
+        }
+      });
+    });
+  }
+
+  let cycleOffset = 0;
+  let activePersonId = null;
+
+  function toggleDetails() {
+    const card = document.getElementById('fullDetailsCard');
+    const btn = document.getElementById('toggleDetailsBtn');
+    if (card.style.display === 'none' || !card.style.display) {
+      card.style.display = 'block';
+      btn.textContent = 'إخفاء التفاصيل';
+    } else {
+      card.style.display = 'none';
+      btn.textContent = 'تفاصيل';
+    }
+  }
+
+  function resetCurrentCycle() {
+    const bounds = getCycleBoundsByOffset(cycleOffset);
+    const msg = `هل أنت متأكد من تصفير جميع قيم الدورة المحددة (${bounds.start} → ${bounds.end})؟
+سيتم حذف سجلات الدوام والغياب والإضافي وجميع الديون والدفعات المسجلة ضمن هذه الدورة فقط (مع بقاء الدورات الأخرى وأسماء الأشخاص كما هي).`;
+    if (!confirm(msg)) return;
+
+    // حذف سجلات الأيام ضمن الدورة
+    Object.keys(state.logs).forEach(date => {
+      if (inCycle(date, bounds)) {
+        delete state.logs[date];
+      }
+    });
+
+    // حذف الديون والدفعات ضمن الدورة
+    state.debts.forEach(p => {
+      if (Array.isArray(p.items)) {
+        p.items = p.items.filter(i => !inCycle(i.date, bounds));
+      }
+    });
+
+    saveState();
+    alert('تم تصفير قيم الدورة المحددة بنجاح.');
+    render();
+  }
+
+  function getCycleOptionList(currentOffset) {
+    const offsets = [-3, -2, -1, 0, 1, 2, 3, 4];
+    return offsets
+      .filter(off => off !== currentOffset)
+      .map(off => {
+        const b = getCycleBoundsByOffset(off);
+        const tag = off === 0 ? ' (الحالية)' : off === currentOffset + 1 ? ' (التالية)' : '';
+        return { off, label: `${b.start} → ${b.end}${tag}` };
+      });
+  }
+
+  function openTransferModal() {
+    const srcBounds = getCycleBoundsByOffset(cycleOffset);
+    document.getElementById('transferSourceInfo').textContent = `من الدورة: ${srcBounds.start} → ${srcBounds.end}`;
+    const sel = document.getElementById('transferTargetCycle');
+    const opts = getCycleOptionList(cycleOffset);
+    sel.innerHTML = opts.map(o => `<option value="${o.off}">${o.label}</option>`).join('');
+    // افتراضياً اختر الدورة التالية إن وجدت
+    const nextOpt = opts.find(o => o.off === cycleOffset + 1);
+    if (nextOpt) sel.value = String(nextOpt.off);
+    document.getElementById('transferModal').style.display = 'flex';
+  }
+
+  function closeTransferModal() {
+    document.getElementById('transferModal').style.display = 'none';
+  }
+
+  function shiftDateToCycle(dateStr, srcBounds, dstBounds) {
+    const sDate = new Date(srcBounds.start + 'T00:00:00');
+    const dDate = new Date(dstBounds.start + 'T00:00:00');
+    const cur = new Date(dateStr + 'T00:00:00');
+    const diffDays = Math.round((cur - sDate) / (1000 * 60 * 60 * 24));
+    const target = new Date(dDate.getTime() + diffDays * 24 * 60 * 60 * 1000);
+    const dstEnd = new Date(dstBounds.end + 'T00:00:00');
+    const finalDate = target > dstEnd ? dstEnd : target;
+    return `${finalDate.getFullYear()}-${String(finalDate.getMonth()+1).padStart(2,'0')}-${String(finalDate.getDate()).padStart(2,'0')}`;
+  }
+
+  function executeCycleTransfer() {
+    const targetOffset = parseInt(document.getElementById('transferTargetCycle').value, 10);
+    const scope = document.getElementById('transferScope').value;
+    const moveMode = document.getElementById('transferMoveMode').checked;
+
+    const srcBounds = getCycleBoundsByOffset(cycleOffset);
+    const dstBounds = getCycleBoundsByOffset(targetOffset);
+
+    let movedLogs = 0;
+    let movedTx = 0;
+
+    if (scope === 'logs_only' || scope === 'all') {
+      const dates = Object.keys(state.logs).filter(d => inCycle(d, srcBounds));
+      dates.forEach(d => {
+        const newDate = shiftDateToCycle(d, srcBounds, dstBounds);
+        state.logs[newDate] = { ...state.logs[d] };
+        movedLogs += 1;
+        if (moveMode && newDate !== d) {
+          delete state.logs[d];
+        }
+      });
+      if (moveMode) {
+        dates.forEach(d => {
+          if (inCycle(d, srcBounds)) delete state.logs[d];
+        });
+      }
+    }
+
+    if (scope === 'debts_only' || scope === 'all') {
+      state.debts.forEach(p => {
+        if (!Array.isArray(p.items)) return;
+        const matching = p.items.filter(i => inCycle(i.date, srcBounds));
+        matching.forEach((item, idx) => {
+          const newDate = shiftDateToCycle(item.date, srcBounds, dstBounds);
+          const copy = {
+            ...item,
+            id: `${Date.now()}_${p.id}_${idx}`,
+            date: newDate
+          };
+          p.items.push(copy);
+          movedTx += 1;
+        });
+        if (moveMode) {
+          p.items = p.items.filter(i => !inCycle(i.date, srcBounds));
+        }
+      });
+    }
+
+    saveState();
+    closeTransferModal();
+    alert(`تم ${moveMode ? 'نقل' : 'نسخ'} (${movedTx} عملية دين/دفعة و ${movedLogs} سجل يوم) إلى الدورة ${dstBounds.start} → ${dstBounds.end}.`);
+    cycleOffset = targetOffset;
+    render();
+  }
+
+  function saveState() {
+    localStorage.setItem(STORE_KEY, JSON.stringify(state));
+  }
+
+  function todayStr() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+  }
+
+  function getCycleBoundsByOffset(offset) {
+    const d = new Date();
+    let startY = d.getFullYear();
+    let startM = d.getMonth();
+    if (d.getDate() < 26) startM -= 1;
+    startM += offset;
+    const start = new Date(startY, startM, 26);
+    const end = new Date(startY, startM + 1, 25);
+    const fmt = x => `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+    return { start: fmt(start), end: fmt(end) };
+  }
+
+  function inCycle(dateStr, bounds) {
+    return dateStr >= bounds.start && dateStr <= bounds.end;
+  }
+
+  function fmtSYP(n) {
+    return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 }) + ' ل.س';
+  }
+
+  function fmtUSD(syp) {
+    const rate = state.exchangeRate > 0 ? state.exchangeRate : 1;
+    return (Number(syp || 0) / rate).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' $';
+  }
+
+  function fmtNum(n) {
+    return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
+  }
+
+  function shiftCycle(delta) {
+    cycleOffset += delta;
+    render();
+  }
+
+  function goCurrentCycle() {
+    cycleOffset = 0;
+    render();
+  }
+
+  function switchTab(tab) {
+    document.querySelectorAll('.tab').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav button').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('nav-' + tab).classList.add('active');
+    render();
+  }
+
+  function toggleHoursInput() {
+    const t = document.getElementById('logType').value;
+    document.getElementById('hoursWrap').style.display = (t === 'work') ? 'block' : 'none';
+  }
+
+  function saveInitialSetup() {
+    const sal = parseFloat(document.getElementById('initSalaryInput').value);
+    const rate = parseFloat(document.getElementById('initRateInput').value);
+    if (!sal || sal <= 0) { alert('الرجاء إدخال قيمة راتب صحيحة'); return; }
+    if (!rate || rate <= 0) { alert('الرجاء إدخال سعر صرف صحيح'); return; }
+    state.baseSalary = sal;
+    state.exchangeRate = rate;
+    saveState();
+    document.getElementById('setupModal').style.display = 'none';
+    render();
+  }
+
+  function updateSettings() {
+    const sal = parseFloat(document.getElementById('editSalaryInput').value);
+    const rate = parseFloat(document.getElementById('editRateInput').value);
+    if (!sal || sal <= 0) { alert('أدخل قيمة راتب صحيحة'); return; }
+    if (!rate || rate <= 0) { alert('أدخل سعر صرف صحيح'); return; }
+    state.baseSalary = sal;
+    state.exchangeRate = rate;
+    saveState();
+    alert('تم حفظ الراتب وسعر الصرف بنجاح.');
+    render();
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `salary-backup-${todayStr()}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importData(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      try {
+        const parsed = JSON.parse(ev.target.result);
+        if (typeof parsed.baseSalary === 'number' && parsed.logs && Array.isArray(parsed.debts)) {
+          if (!parsed.exchangeRate || parsed.exchangeRate <= 0) parsed.exchangeRate = state.exchangeRate || 15000;
+          parsed.debts.forEach(p => {
+            if (!Array.isArray(p.items)) p.items = [];
+            p.items.forEach(i => {
+              if (!i.type) i.type = 'debt';
+              if (!i.currency) i.currency = 'SYP';
+              if (typeof i.amountSYP !== 'number') {
+                i.amountSYP = (i.currency === 'USD') ? (Number(i.amount || 0) * parsed.exchangeRate) : Number(i.amount || 0);
+              }
+            });
+          });
+          state = parsed;
+          saveState();
+          alert('تم استيراد النسخة الاحتياطية بنجاح.');
+          render();
+        } else {
+          alert('ملف النسخة الاحتياطية غير صالح.');
+        }
+      } catch {
+        alert('تعذر قراءة الملف.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function saveDailyLog() {
+    const date = document.getElementById('logDate').value;
+    if (!date) { alert('اختر التاريخ'); return; }
+    const type = document.getElementById('logType').value;
+    const hours = (type === 'work') ? Math.max(0, parseFloat(document.getElementById('logHours').value) || 0) : 0;
+    state.logs[date] = { type, hours };
+    saveState();
+    alert('تم حفظ سجل يوم ' + date);
+    render();
+  }
+
+  function deleteLog(date) {
+    if (confirm('حذف سجل يوم ' + date + '؟')) {
+      delete state.logs[date];
+      saveState();
+      render();
+    }
+  }
+
+  function addPerson() {
+    const name = document.getElementById('newPersonName').value.trim();
+    if (!name) { alert('اكتب اسم الشخص أولاً'); return; }
+    state.debts.push({ id: Date.now().toString(), name, items: [] });
+    document.getElementById('newPersonName').value = '';
+    saveState();
+    render();
+  }
+
+  function openPersonPage(personId) {
+    activePersonId = personId;
+    document.getElementById('txDate').value = todayStr();
+    render();
+  }
+
+  function closePersonPage() {
+    activePersonId = null;
+    render();
+  }
+
+  function deleteCurrentPerson() {
+    const p = state.debts.find(x => x.id === activePersonId);
+    if (!p) return;
+    if (confirm(`حذف صفحة "${p.name}" مع كل ديونها ودفعاتها؟`)) {
+      state.debts = state.debts.filter(x => x.id !== activePersonId);
+      activePersonId = null;
+      saveState();
+      render();
+    }
+  }
+
+  function updateTxPlaceholder() {
+    const t = document.getElementById('txType').value;
+    const lbl = document.getElementById('txLabel');
+    const inp = document.getElementById('txTitle');
+    const btn = document.getElementById('txSubmitBtn');
+    if (t === 'payment') {
+      lbl.textContent = 'بيان الدفعة (اختياري):';
+      inp.placeholder = 'مثال: دفعة نقدية / تسديد جزء من الحساب';
+      btn.textContent = 'تسجيل الدفعة';
+      btn.className = 'pay-btn';
+    } else {
+      lbl.textContent = 'اسم المادة / البيان:';
+      inp.placeholder = 'مثال: أغراض بقالة / سلفة نقدية';
+      btn.textContent = 'إضافة الدين';
+      btn.className = '';
+    }
+  }
+
+  function updateTxPreview() {
+    const amt = parseFloat(document.getElementById('txAmount').value);
+    const curr = document.getElementById('txCurrency').value;
+    const box = document.getElementById('txPreview');
+    if (!amt || amt <= 0) {
+      box.style.display = 'none';
+      return;
+    }
+    box.style.display = 'block';
+    if (curr === 'USD') {
+      const syp = amt * state.exchangeRate;
+      box.textContent = `المقابل بالليرة السورية: ${fmtSYP(syp)} (على سعر ${fmtNum(state.exchangeRate)})`;
+    } else {
+      box.textContent = `المقابل بالدولار: ${fmtUSD(amt)} (على سعر ${fmtNum(state.exchangeRate)})`;
+    }
+  }
+
+  function txValueSYP(tx) {
+    if (tx.currency === 'USD') {
+      return typeof tx.amountSYP === 'number' ? tx.amountSYP : (Number(tx.amount || 0) * state.exchangeRate);
+    }
+    return Number(tx.amount || 0);
+  }
+
+  function addTransaction() {
+    const p = state.debts.find(x => x.id === activePersonId);
+    if (!p) return;
+    const date = document.getElementById('txDate').value || todayStr();
+    const type = document.getElementById('txType').value;
+    const currency = document.getElementById('txCurrency').value;
+    const rawTitle = document.getElementById('txTitle').value.trim();
+    const amount = parseFloat(document.getElementById('txAmount').value);
+    if (!amount || amount <= 0) { alert('أدخل قيمة صحيحة'); return; }
+    const item = rawTitle || (type === 'payment' ? 'دفعة مسددة' : 'مبلغ دين');
+    if (type === 'debt' && !rawTitle) { alert('أدخل اسم المادة أو البيان'); return; }
+
+    const rateAtEntry = state.exchangeRate;
+    const amountSYP = (currency === 'USD') ? (amount * rateAtEntry) : amount;
+
+    p.items.push({
+      id: Date.now().toString(),
+      date,
+      type,
+      item,
+      currency,
+      amount,
+      amountSYP,
+      rateAtEntry
+    });
+
+    document.getElementById('txTitle').value = '';
+    document.getElementById('txAmount').value = '';
+    document.getElementById('txPreview').style.display = 'none';
+    saveState();
+    render();
+  }
+
+  function deleteTransaction(itemId) {
+    const p = state.debts.find(x => x.id === activePersonId);
+    if (!p) return;
+    if (confirm('حذف هذه العملية؟')) {
+      p.items = p.items.filter(i => i.id !== itemId);
+      saveState();
+      render();
+    }
+  }
+
+  function render() {
+    const today = todayStr();
+    const bounds = getCycleBoundsByOffset(cycleOffset);
+    const isCurrent = (cycleOffset === 0);
+
+    document.getElementById('headerRateInfo').textContent = `1$ = ${fmtSYP(state.exchangeRate)}`;
+    document.getElementById('cycleLabel').textContent = `${bounds.start}  →  ${bounds.end}`;
+    document.getElementById('backToCurrentBtn').style.display = isCurrent ? 'none' : 'block';
+    document.getElementById('historyBanner').style.display = isCurrent ? 'none' : 'block';
+    document.getElementById('editSalaryInput').value = state.baseSalary || '';
+    document.getElementById('editRateInput').value = state.exchangeRate || '';
+    document.getElementById('todayAlert').style.display = (isCurrent && !state.logs[today]) ? 'flex' : 'none';
+
+    let otHours = 0, absDays = 0;
+    const cycleLogs = Object.entries(state.logs)
+      .filter(([d]) => inCycle(d, bounds))
+      .sort((a, b) => b[0].localeCompare(a[0]));
+
+    cycleLogs.forEach(([_, entry]) => {
+      if (entry.type === 'work') otHours += Number(entry.hours || 0);
+      if (entry.type === 'absent') absDays += 1;
+    });
+
+    const absHours = absDays * 8;
+    const netHours = otHours - absHours;
+    const hourRate = state.baseSalary / 240;
+    const otPay = netHours * 1.5 * hourRate;
+    const gross = state.baseSalary + otPay;
+
+    let totalNetDebtsSYP = 0;
+    state.debts.forEach(p => {
+      p.items.forEach(i => {
+        if (inCycle(i.date, bounds)) {
+          const valSYP = txValueSYP(i);
+          totalNetDebtsSYP += (i.type === 'payment') ? -valSYP : valSYP;
+        }
+      });
+    });
+
+    const remainingSYP = gross - totalNetDebtsSYP;
+
+    // بطاقات الملخص الأساسية
+    document.getElementById('sumRemainingSYP').textContent = fmtSYP(remainingSYP);
+    document.getElementById('sumRemainingUSD').textContent = fmtUSD(remainingSYP);
+    document.getElementById('sumGrossSYP').textContent = fmtSYP(gross);
+    document.getElementById('sumGrossUSD').textContent = fmtUSD(gross);
+
+    const otEl = document.getElementById('sumOTPaySYP');
+    const otWrap = document.getElementById('otCardWrap');
+    const otDot = document.getElementById('otDot');
+    otEl.textContent = fmtSYP(otPay);
+    document.getElementById('sumOTPayUSD').textContent = fmtUSD(otPay);
+    if (otPay >= 0) {
+      otEl.className = 'kpi-syp pos';
+      otWrap.className = 'kpi-card ot-pos';
+      otDot.style.background = 'var(--accent)';
+    } else {
+      otEl.className = 'kpi-syp neg';
+      otWrap.className = 'kpi-card ot-neg';
+      otDot.style.background = 'var(--danger)';
+    }
+
+    document.getElementById('sumDebtsSYP').textContent = fmtSYP(totalNetDebtsSYP);
+    document.getElementById('sumDebtsUSD').textContent = fmtUSD(totalNetDebtsSYP);
+
+    // تعبئة لوحة التفاصيل الكاملة (المخفية خلف زر "تفاصيل")
+    document.getElementById('detBaseSYP').textContent = fmtSYP(state.baseSalary);
+    document.getElementById('detBaseUSD').textContent = fmtUSD(state.baseSalary);
+    document.getElementById('detHourRateSYP').textContent = fmtSYP(hourRate);
+    document.getElementById('detHourRateUSD').textContent = fmtUSD(hourRate);
+    document.getElementById('detOTHours').textContent = fmtNum(otHours) + ' ساعة';
+    document.getElementById('detAbs').textContent = `${absDays} يوم (${absHours} ساعة)`;
+    document.getElementById('detNetHours').textContent = fmtNum(netHours) + ' ساعة';
+    const detOtEl = document.getElementById('detOTPaySYP');
+    detOtEl.textContent = fmtSYP(otPay);
+    detOtEl.className = 'val-main ' + (otPay >= 0 ? 'pos' : 'neg');
+    document.getElementById('detOTPayUSD').textContent = fmtUSD(otPay);
+    document.getElementById('detGrossSYP').textContent = fmtSYP(gross);
+    document.getElementById('detGrossUSD').textContent = fmtUSD(gross);
+    document.getElementById('detDebtsSYP').textContent = fmtSYP(totalNetDebtsSYP);
+    document.getElementById('detDebtsUSD').textContent = fmtUSD(totalNetDebtsSYP);
+    document.getElementById('detRemainingSYP').textContent = fmtSYP(remainingSYP);
+    document.getElementById('detRemainingUSD').textContent = fmtUSD(remainingSYP);
+
+    // عرض سجل الأيام
+    const logsBox = document.getElementById('logsList');
+    if (cycleLogs.length === 0) {
+      logsBox.innerHTML = '<p class="empty">لا توجد سجلات في هذه الدورة بعد.</p>';
+    } else {
+      logsBox.innerHTML = cycleLogs.map(([date, entry]) => {
+        let badge = '';
+        if (entry.type === 'work') badge = `<span class="badge b-work">إضافي: ${entry.hours} س</span>`;
+        if (entry.type === 'leave') badge = `<span class="badge b-leave">إجازة</span>`;
+        if (entry.type === 'absent') badge = `<span class="badge b-abs">غياب (-8 س)</span>`;
+        return `<div class="log-row">
+          <div><strong>${date}</strong> ${badge}</div>
+          <button class="danger" onclick="deleteLog('${date}')">حذف</button>
+        </div>`;
+      }).join('');
+    }
+
+    // عرض تبويب الديون
+    const listView = document.getElementById('debtsListView');
+    const detailView = document.getElementById('personDetailView');
+
+    if (activePersonId) {
+      const p = state.debts.find(x => x.id === activePersonId);
+      if (!p) {
+        activePersonId = null;
+      } else {
+        listView.style.display = 'none';
+        detailView.style.display = 'block';
+        document.getElementById('pdName').textContent = p.name;
+        document.getElementById('pdCycleNote').textContent = `عمليات الدورة: من ${bounds.start} إلى ${bounds.end}`;
+
+        const pItems = p.items
+          .filter(i => inCycle(i.date, bounds))
+          .sort((a, b) => b.date.localeCompare(a.date));
+
+        let sumDebtSYP = 0, sumPaySYP = 0;
+        pItems.forEach(i => {
+          const v = txValueSYP(i);
+          if (i.type === 'payment') sumPaySYP += v;
+          else sumDebtSYP += v;
+        });
+        const balSYP = sumDebtSYP - sumPaySYP;
+
+        document.getElementById('pdTotalDebtSYP').textContent = fmtSYP(sumDebtSYP);
+        document.getElementById('pdTotalDebtUSD').textContent = fmtUSD(sumDebtSYP);
+        document.getElementById('pdTotalPaySYP').textContent = fmtSYP(sumPaySYP);
+        document.getElementById('pdTotalPayUSD').textContent = fmtUSD(sumPaySYP);
+        document.getElementById('pdBalanceSYP').textContent = fmtSYP(balSYP);
+        document.getElementById('pdBalanceUSD').textContent = fmtUSD(balSYP);
+
+        const txBox = document.getElementById('pdTxList');
+        if (pItems.length === 0) {
+          txBox.innerHTML = '<p class="empty">لا توجد ديون أو دفعات مسجلة لهذا الشخص في هذه الدورة.</p>';
+        } else {
+          txBox.innerHTML = pItems.map(i => {
+            const isPay = (i.type === 'payment');
+            const badge = isPay ? '<span class="badge b-pay">دفعة</span>' : '<span class="badge b-debt">دين</span>';
+            const sign = isPay ? '-' : '+';
+            const color = isPay ? 'var(--accent)' : 'var(--danger)';
+            const vSYP = txValueSYP(i);
+            const origTag = (i.currency === 'USD')
+              ? `<span class="badge b-curr">أصل: ${fmtNum(i.amount)} $</span>`
+              : `<span class="badge b-curr">ل.س</span>`;
+            const mainDisp = (i.currency === 'USD') ? `${sign}${fmtNum(i.amount)} $` : `${sign}${fmtSYP(i.amount)}`;
+            const subDisp = (i.currency === 'USD') ? `≈ ${fmtSYP(vSYP)}` : `≈ ${fmtUSD(vSYP)}`;
+
+            return `<div class="tx-row">
+              <div>
+                <div>${badge}${origTag} <strong>${i.item}</strong></div>
+                <div style="font-size:12px;color:var(--muted);">${i.date}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <div class="val-dual">
+                  <div class="val-main" style="color:${color};">${mainDisp}</div>
+                  <div class="val-sub">${subDisp}</div>
+                </div>
+                <button class="danger" onclick="deleteTransaction('${i.id}')">×</button>
+              </div>
+            </div>`;
+          }).join('');
+        }
+        return;
+      }
+    }
+
+    listView.style.display = 'block';
+    detailView.style.display = 'none';
+
+    const pBox = document.getElementById('personsList');
+    if (state.debts.length === 0) {
+      pBox.innerHTML = '<p class="empty">لم يتم فتح صفحات دين بعد.</p>';
+    } else {
+      pBox.innerHTML = state.debts.map(p => {
+        const pItems = p.items.filter(i => inCycle(i.date, bounds));
+        let sumDebtSYP = 0, sumPaySYP = 0;
+        pItems.forEach(i => {
+          const v = txValueSYP(i);
+          if (i.type === 'payment') sumPaySYP += v;
+          else sumDebtSYP += v;
+        });
+        const balSYP = sumDebtSYP - sumPaySYP;
+        return `<div class="person-summary-card" onclick="openPersonPage('${p.id}')">
+          <div>
+            <div class="person-name">${p.name}</div>
+            <div class="person-meta">ديون: ${fmtSYP(sumDebtSYP)} | دفعات: ${fmtSYP(sumPaySYP)}</div>
+          </div>
+          <div class="person-balance">
+            <div style="font-size:11px;color:var(--muted);">المتبقي</div>
+            <div class="val-main" style="color:${balSYP > 0 ? 'var(--danger)' : 'var(--accent)'};">${fmtSYP(balSYP)}</div>
+            <div class="val-sub">${fmtUSD(balSYP)}</div>
+          </div>
+        </div>`;
+      }).join('');
+    }
+  }
+
+  document.getElementById('logDate').value = todayStr();
+  document.getElementById('txDate').value = todayStr();
+  if (!state.baseSalary || state.baseSalary <= 0) {
+    document.getElementById('setupModal').style.display = 'flex';
+  }
+  render();
+</script>
+</body>
+</html>
